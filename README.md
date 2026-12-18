@@ -1,13 +1,17 @@
 # hermes-adv-llm-plugin
 
+[![CI](https://github.com/alhan/hermes-adv-llm-plugin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/alhan/hermes-adv-llm-plugin/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A [Hermes Agent](https://hermes-agent.nousresearch.com/docs) plugin that keeps expensive
 reasoning out of the agent loop: the main agent compiles the context **once**, the plugin
 sends **one stateless request** to a strong model under a task profile, validates the reply,
-and returns it with exact token usage and cost. The strong model never joins the tool loop
-or the conversation state.
+and returns token usage with the call's cost (provider-reported header/body, else the catalog
+price). The strong model never joins the tool loop or the conversation state.
 
-It also ships an optional `tool_execution` middleware that answers `clarify` questions
-automatically through a tiered ladder with a category gate and a per-session budget.
+It also ships a `tool_execution` middleware, enabled by default, that answers `clarify`
+questions automatically through a tiered ladder with a category gate and a per-session
+budget (disable with `clarify_autoanswer.enabled=false`, see Configuration).
 
 ## What it gives you
 
@@ -32,6 +36,7 @@ automatically through a tiered ladder with a category gate and a per-session bud
   `max_tokens = max(effort floor, 4 × target_tokens)` (medium 8k / high 16k / xhigh 32k).
 - **consult archive** — every reply is also written to `docs/danisma/<date>_<profile>_<pack>.md`
   under the session cwd when available (fail-open; a failed archive never loses a paid turn).
+  If replies can contain sensitive material, add `docs/danisma/` to that project's `.gitignore`.
 
 ## How a call flows
 
@@ -53,7 +58,8 @@ profiles and provider layer are self-contained in this repository.
 
 ## Install
 
-Requires Hermes Agent `>= 0.21.5` (plugin runtime: Python stdlib + `requests`).
+Requires Hermes Agent `>= 0.21.5` (plugin runtime: Python stdlib + `requests`; if the Hermes
+Python environment lacks `requests`: `python -m pip install requests` in that environment).
 
 ```bash
 git clone https://github.com/alhan/hermes-adv-llm-plugin ~/.hermes/plugins/adv-llm
@@ -69,11 +75,14 @@ API keys are **not** stored in this repository. The plugin asks Hermes' secret s
 `auth.env`; a missing key fails closed with `eksik API anahtarı: <VAR>`.
 
 Add only the lines you need to your existing env file — do not replace an existing
-`~/.hermes/.env` (it already holds your other keys):
+`~/.hermes/.env` (it already holds your other keys). Open it in an editor and append the
+`KEY=value` lines (names match `.env.example`):
 
 ```bash
-grep -q '^SEGMIND_API_KEY=*** ~/.hermes/.env || echo 'SEGMIND_API_KEY=*** >> ~/.hermes/.env
-grep -q '^DEEPSEEK_API_KEY=*** ~/.hermes/.env || echo 'DEEPSEEK_API_KEY=*** >> ~/.hermes/.env
+$EDITOR ~/.hermes/.env
+# append, for example:
+#   SEGMIND_API_KEY=<your-key>
+#   DEEPSEEK_API_KEY=<your-key>
 chmod 600 ~/.hermes/.env
 ```
 
@@ -98,6 +107,33 @@ hermes config set plugins.entries.adv-llm.settings.clarify_autoanswer.budget_usd
 Default `clarify_autoanswer`: `enabled: true`, `budget_usd: 2.0`, `effort: medium`,
 `tiers: [[deepseek/deepseek-v4-pro], [segmind/gemini-4-neon, openrouter/gemini-4-neon],
 [segmind/claude-opus-5.5, openrouter/claude-opus-5.5]]`.
+
+## Quick start
+
+After the gateway restart, ask Hermes in chat to run the `consult` tool:
+
+```
+consult(profile="prompt_refine",
+        payload_blocks=[{label: "task", text: "Tighten this paragraph."},
+                        {label: "document", text: "..."}])
+```
+
+Abridged example response (tokens and cost illustrative):
+
+```json
+{
+  "output": "...",
+  "pack_id": "9f3c1a2b4d5e",
+  "profile": "prompt_refine",
+  "usage": {"provider": "deepseek", "model": "deepseek/deepseek-v4-pro",
+            "input_tokens": 812, "output_tokens": 240,
+            "cost_usd": 0.00101, "tariff": "off_peak"},
+  "budget": {"budget_usd": 2.0, "spent_usd": 0.00101, "remaining_usd": 1.99899},
+  "max_tokens": 8000
+}
+```
+
+Follow up on the same package with `refine(pack_id="9f3c1a2b4d5e", question="...")`.
 
 ## Models
 
@@ -137,8 +173,9 @@ catalog. `tariff` is recorded per call as `peak` or `off_peak`.
 `claude-opus-5.5`, `claude-sonnet-5.5`, `gpt-6.2-astra`, `gpt-5.5`, `gemini-4-carbon`,
 `gemini-4-hydrogen`, `gemini-4-neon`, `glm-5.4`. Defined as a secondary provider (no `alias`,
 no `effort` — OpenRouter rejects the `effort` field). **Not verified live**: the reference
-setup has no credit balance on OpenRouter; they are used only as fallback rows by the clarify
-ladder when the Segmind row fails.
+setup has no credit balance on OpenRouter. Two of the eight (`openrouter/gemini-4-neon`,
+`openrouter/claude-opus-5.5`) also sit in the default clarify fallback ladder (tiers 2 and 3);
+the other six are catalog-only.
 
 ### Local (`llama-swap`, no auth) — 1 model
 
@@ -174,8 +211,9 @@ contract (text or JSON schema) and defaults (`model`, `effort`, `max_input_chars
 Offline (no network): stdlib `unittest`, HTTP is mocked.
 
 ```bash
+cd ~/.hermes/plugins/adv-llm
 python -m unittest discover -s tests -t .
-# Ran 165 tests in 0.06s — OK (2026-12-18)
+# Ran 165 tests — OK
 ```
 
 `hermes plugins doctor ~/.hermes/plugins/adv-llm --ci` → `adv-llm 0.5.0 (standalone)`,
@@ -206,6 +244,10 @@ python -m unittest discover -s tests -t .
 - Output budget is a ceiling: `truncated: true` + a notice tells you to `refine` with a
   larger `target_tokens`.
 - Prices are catalog data; verify them against the provider when they matter.
+
+## Project links
+
+[CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## License
 
