@@ -1,0 +1,242 @@
+{
+  "providers": {
+    "segmind": {
+      "base_url": "https://api.segmind.com",
+      "api_format": "openai",
+      "auth": {"header": "x-api-key", "env": "SEGMIND_API_KEY"},
+      "llm_path": "/v1/{model}",
+      "gemini_wrapper": "messages"
+    },
+    "deepseek": {
+      "base_url": "https://api.deepseek.com/v1",
+      "api_format": "openai",
+      "auth": {"header": "Authorization", "scheme": "Bearer", "env": "DEEPSEEK_API_KEY"},
+      "llm_path": "/chat/completions",
+      "peak_windows_utc": ["01:00-04:00", "06:00-10:00"],
+      "holidays": [
+        "2026-01-01", "2026-01-02", "2026-01-03", "2026-02-15", "2026-02-16", "2026-02-17",
+        "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-21", "2026-02-22", "2026-02-23",
+        "2026-04-04", "2026-04-05", "2026-04-06", "2026-05-01", "2026-05-02", "2026-05-03",
+        "2026-05-04", "2026-05-05", "2026-06-19", "2026-06-20", "2026-06-21", "2026-09-25",
+        "2026-09-26", "2026-09-27", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04",
+        "2026-10-05", "2026-10-06", "2026-10-07",
+        "2027-01-01", "2027-01-02", "2027-01-03", "2027-02-05", "2027-02-06", "2027-02-07",
+        "2027-02-08", "2027-02-09", "2027-02-10", "2027-02-11", "2027-02-12", "2027-02-13",
+        "2027-04-03", "2027-04-04", "2027-04-05", "2027-05-01", "2027-05-02", "2027-05-03",
+        "2027-05-04", "2027-05-05", "2027-06-09", "2027-09-15", "2027-10-01", "2027-10-02",
+        "2027-10-03", "2027-10-04", "2027-10-05", "2027-10-06", "2027-10-07"
+      ]
+    },
+    "openai": {
+      "base_url": "https://api.openai.com/v1",
+      "api_format": "openai",
+      "auth": {"header": "Authorization", "scheme": "Bearer", "env": "OPENAI_API_KEY"},
+      "llm_path": "/chat/completions"
+    },
+    "anthropic": {
+      "base_url": "https://api.anthropic.com/v1",
+      "api_format": "anthropic",
+      "auth": {"header": "x-api-key", "env": "ANTHROPIC_API_KEY"},
+      "llm_path": "/messages",
+      "system_key": "system",
+      "headers": {"anthropic-version": "2023-06-01"}
+    },
+    "google": {
+      "base_url": "https://generativelanguage.googleapis.com/v1beta",
+      "api_format": "gemini",
+      "auth": {"header": "x-goog-api-key", "env": "GOOGLE_API_KEY"},
+      "llm_path": "/models/{model}:generateContent"
+    },
+    "openrouter": {
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_format": "openai",
+      "auth": {"header": "Authorization", "scheme": "Bearer", "env": "OPENROUTER_API_KEY"},
+      "llm_path": "/chat/completions"
+    },
+    "llama-swap": {
+      "base_url": "http://localhost:11435",
+      "base_url_env": "LLAMA_SWAP_BASE_URL",
+      "api_format": "openai",
+      "llm_path": "/v1/chat/completions"
+    }
+  },
+  "models": [
+    {
+      "id": "segmind/claude-opus-5.5",
+      "alias": "opus",
+      "provider": "segmind",
+      "api_model": "claude-opus-5.5",
+      "api_format": "anthropic",
+      "effort": {"values": ["low", "medium", "high", "xhigh", "max"], "default": "medium"},
+      "pricing": {"in_per_m": 5, "out_per_m": 25}
+    },
+    {
+      "id": "segmind/claude-sonnet-5.5",
+      "alias": "sonnet",
+      "provider": "segmind",
+      "api_model": "claude-sonnet-5.5",
+      "api_format": "anthropic",
+      "effort": {"values": ["low", "medium", "high", "xhigh", "max"], "default": "medium"},
+      "pricing": {"in_per_m": 2.5, "out_per_m": 12.5}
+    },
+    {
+      "id": "segmind/gpt-6-astra",
+      "alias": "astra",
+      "provider": "segmind",
+      "api_model": "gpt-6.3-astra",
+      "api_format": "openai",
+      "effort": {"values": ["low", "medium", "high", "xhigh"], "default": "medium"},
+      "pricing": {"in_per_m": 8.4, "out_per_m": 42.0}
+    },
+    {
+      "id": "segmind/gpt-5.5",
+      "alias": "gpt55",
+      "provider": "segmind",
+      "api_model": "gpt-5.5",
+      "api_format": "openai",
+      "effort": {"values": ["none", "low", "medium", "high", "xhigh"], "default": "medium"},
+      "pricing": {"in_per_m": 6.25, "out_per_m": 37.5}
+    },
+    {
+      "id": "segmind/gpt-5.4-nano",
+      "alias": "gpt54nano",
+      "provider": "segmind",
+      "api_model": "gpt-5.4-nano",
+      "api_format": "openai",
+      "effort": {"values": ["none", "low", "medium", "high", "xhigh"]},
+      "pricing": {"in_per_m": 0.25, "out_per_m": 1.56}
+    },
+    {
+      "id": "segmind/gpt-5-nano",
+      "provider": "segmind",
+      "api_model": "gpt-5-nano",
+      "api_format": "openai",
+      "effort": {"values": ["minimal", "low", "medium", "high"]},
+      "pricing": {"in_per_m": 0.07, "out_per_m": 0.5}
+    },
+    {
+      "id": "segmind/gemini-3.8-flash",
+      "provider": "segmind",
+      "api_model": "gemini-3.8-flash",
+      "api_format": "gemini",
+      "effort": {"values": ["low", "medium", "high"]},
+      "pricing": {"in_per_m": 0.9375, "out_per_m": 4.6875}
+    },
+    {
+      "id": "segmind/gemini-4-carbon",
+      "alias": "carbon",
+      "provider": "segmind",
+      "api_model": "gemini-4-carbon",
+      "api_format": "gemini",
+      "effort": {"values": ["low", "medium", "high"]},
+      "pricing": {"in_per_m": 2.5, "out_per_m": 12.5}
+    },
+    {
+      "id": "segmind/gemini-4-hydrogen",
+      "alias": "hydro",
+      "provider": "segmind",
+      "api_model": "gemini-4-hydrogen",
+      "api_format": "gemini",
+      "effort": {"values": ["low", "medium", "high", "xhigh"]},
+      "pricing": {"in_per_m": 1.88, "out_per_m": 9.38}
+    },
+    {
+      "id": "segmind/gemini-4-neon",
+      "alias": "neon",
+      "provider": "segmind",
+      "api_model": "gemini-4-neon",
+      "api_format": "gemini",
+      "effort": {"values": ["low", "medium", "high", "xhigh"]},
+      "pricing": {"in_per_m": 3.75, "out_per_m": 18.75}
+    },
+    {
+      "id": "segmind/glm-5.2",
+      "alias": "glm",
+      "provider": "segmind",
+      "api_model": "glm-5.2",
+      "api_format": "openai",
+      "effort": {"values": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]},
+      "pricing": {"in_per_m": 0.6125, "out_per_m": 1.925}
+    },
+    {
+      "id": "deepseek/deepseek-v4-pro",
+      "alias": "dsp",
+      "provider": "deepseek",
+      "api_model": "deepseek-v4-pro",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 0.66, "out_per_m": 1.98, "peak": {"in_per_m": 1.32, "out_per_m": 3.96}}
+    },
+    {
+      "id": "deepseek/deepseek-flash",
+      "alias": "dsf",
+      "provider": "deepseek",
+      "api_model": "deepseek-flash",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 0.15, "out_per_m": 0.6, "peak": {"in_per_m": 0.3, "out_per_m": 1.2}}
+    },
+    {
+      "id": "openrouter/claude-opus-5.5",
+      "provider": "openrouter",
+      "api_model": "anthropic/claude-opus-5.5",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 4, "out_per_m": 20}
+    },
+    {
+      "id": "openrouter/claude-sonnet-5.5",
+      "provider": "openrouter",
+      "api_model": "anthropic/claude-sonnet-5.5",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 2, "out_per_m": 10}
+    },
+    {
+      "id": "openrouter/gpt-6.2-astra",
+      "provider": "openrouter",
+      "api_model": "openai/gpt-6.2-astra",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 8, "out_per_m": 40}
+    },
+    {
+      "id": "openrouter/gpt-5.5",
+      "provider": "openrouter",
+      "api_model": "openai/gpt-5.5",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 5, "out_per_m": 30}
+    },
+    {
+      "id": "openrouter/gemini-4-carbon",
+      "provider": "openrouter",
+      "api_model": "google/gemini-4-carbon",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 4, "out_per_m": 20}
+    },
+    {
+      "id": "openrouter/gemini-4-hydrogen",
+      "provider": "openrouter",
+      "api_model": "google/gemini-4-hydrogen",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 1.5, "out_per_m": 7.5}
+    },
+    {
+      "id": "openrouter/gemini-4-neon",
+      "provider": "openrouter",
+      "api_model": "google/gemini-4-neon",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 3, "out_per_m": 15}
+    },
+    {
+      "id": "openrouter/glm-5.4",
+      "provider": "openrouter",
+      "api_model": "z-ai/glm-5.4",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 1.4, "out_per_m": 4.4}
+    },
+    {
+      "id": "local/medgemma-2-26b",
+      "alias": "medgemma",
+      "provider": "llama-swap",
+      "api_model": "MedGemma2-26B-A4B-q8-262k",
+      "api_format": "openai",
+      "pricing": {"in_per_m": 0, "out_per_m": 0}
+    }
+  ]
+}
