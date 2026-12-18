@@ -1,0 +1,9 @@
+docs/.bak/
+docs/danisma/
+plugin-data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+catalog/*.local.json

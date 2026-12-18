@@ -1,0 +1,8 @@
+name: adv-llm
+version: 0.5.0
+kind: standalone
+description: Send compiled context to a strong model in one stateless consult call (task profiles, cost tracking) + auto-answer clarify decisions with a tiered ladder
+requires_hermes: ">=0.21.5"
+provides_tools: [consult, refine]
+provides_hooks: []
+provides_middleware: [tool_execution]
